@@ -64,7 +64,7 @@
     "@storybook/react": "^10.3.1",
     "@storybook/react-vite": "^10.3.1",
     "@testing-library/dom": "^10.3.2",
-    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.0.0",
     "@testing-library/user-event": "^14.5.1",
     "@tsconfig/node26": "^26.0.0",
