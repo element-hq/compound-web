@@ -51,6 +51,9 @@ Please see LICENSE files in the repository root for full details.
 .icon {
   grid-area: icon;
   margin-inline-end: var(--cpd-space-3x);
+  min-inline-size: var(--cpd-space-6x);
+  min-block-size: var(--cpd-space-6x);
+  place-content: center;
 }
 
 .item.no-label .icon {

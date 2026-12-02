@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`OptionMenuItem > renders 1`] = `
+<DocumentFragment>
+  <div
+    aria-checked="false"
+    class="_item_9618f6 _interactive_9618f6 _no-icon_9618f6"
+    data-kind="primary"
+    role="menuitemradio"
+  >
+    <span
+      class="_typography_61e060 _font-body-md-medium_61e060 _label_9618f6"
+    >
+      Always show
+    </span>
+  </div>
+</DocumentFragment>
+`;
