@@ -210,18 +210,10 @@ function ListboxDropdown<K extends string | number>({
   disabled = false,
   ...props
 }: Omit<DropdownProps<K>, "variant" | keyof DropdownMenuVariantProps>) {
-  const [uncontrolledValue, setUncontrolledValue] = useState<K | undefined>(
+  const [value, setValue] = useDropdownValue(
+    controlledValue,
     defaultValue,
-  );
-  const value = controlledValue ?? uncontrolledValue ?? null;
-  const currentContent = useMemo(() => renderItem(value), [value, renderItem]);
-
-  const setValue = useCallback(
-    (value: K) => {
-      setUncontrolledValue(value);
-      onValueChange?.(value);
-    },
-    [setUncontrolledValue, onValueChange],
+    onValueChange,
   );
 
   const [open, setOpen, dropdownRef] = useOpen();
@@ -238,12 +230,6 @@ function ListboxDropdown<K extends string | number>({
     if (value !== null) buttonRef.current?.focus();
   }, [value]);
 
-  const buttonClasses = classNames({
-    [styles["trigger-button"]]: true,
-    [styles.placeholder]: value === null,
-    [styles["open-trigger"]]: open,
-    [styles["disabled-trigger"]]: disabled,
-  });
   const contentClasses = classNames(styles.content, {
     [styles.open]: open,
     [styles.seamless]: !trigger,
@@ -282,33 +268,22 @@ function ListboxDropdown<K extends string | number>({
   if (label) triggerProps["aria-labelledby"] = labelId;
 
   return (
-    <div
-      ref={dropdownRef}
-      className={classNames(className, styles.container)}
-      aria-invalid={Boolean(error)}
+    <DropdownInternal
+      containerRef={dropdownRef}
+      className={className}
+      label={label}
+      labelId={labelId}
+      helpLabel={helpLabel}
+      error={error}
+      disabled={disabled}
+      open={open}
+      value={value}
+      renderItem={renderItem}
+      trigger={trigger}
+      triggerProps={triggerProps}
+      buttonRef={combinedRef}
+      buttonProps={props}
     >
-      {label && (
-        <label
-          id={labelId}
-          className={classNames({ [styles.disabled]: disabled })}
-        >
-          {label}
-        </label>
-      )}
-      {trigger ? (
-        trigger(triggerProps)
-      ) : (
-        <button
-          className={buttonClasses}
-          {...triggerProps}
-          ref={combinedRef}
-          {...props}
-          disabled={disabled}
-        >
-          {currentContent}
-          <ChevronDown className={styles.chevron} width="24" height="24" />
-        </button>
-      )}
       <div className={contentClasses}>
         <ul
           ref={listRef}
@@ -332,14 +307,7 @@ function ListboxDropdown<K extends string | number>({
           ))}
         </ul>
       </div>
-      {!error && helpLabel && <span className={styles.help}>{helpLabel}</span>}
-      {error && (
-        <span className={styles.error}>
-          <Error width="20" height="20" />
-          {error}
-        </span>
-      )}
-    </div>
+    </DropdownInternal>
   );
 }
 
@@ -364,18 +332,10 @@ function MenuDropdown<K extends string | number>({
   onCloseAutoFocus,
   ...props
 }: Omit<DropdownProps<K>, "variant">) {
-  const [uncontrolledValue, setUncontrolledValue] = useState<K | undefined>(
+  const [value, setValue] = useDropdownValue(
+    controlledValue,
     defaultValue,
-  );
-  const value = controlledValue ?? uncontrolledValue ?? null;
-  const currentContent = useMemo(() => renderItem(value), [value, renderItem]);
-
-  const setValue = useCallback(
-    (value: K) => {
-      setUncontrolledValue(value);
-      onValueChange?.(value);
-    },
-    [onValueChange],
+    onValueChange,
   );
 
   const [open, setOpen] = useState(false);
@@ -449,6 +409,115 @@ function MenuDropdown<K extends string | number>({
   };
   if (label) triggerProps["aria-labelledby"] = labelId;
 
+  return (
+    <DropdownInternal
+      className={className}
+      label={label}
+      labelId={labelId}
+      helpLabel={helpLabel}
+      error={error}
+      disabled={disabled}
+      open={open}
+      value={value}
+      renderItem={renderItem}
+      trigger={trigger}
+      triggerProps={triggerProps}
+      buttonRef={setTriggerRef}
+      buttonProps={{ type: "button", ...props }}
+    >
+      <AnchoredMenu
+        id={contentId}
+        title={menuTitle ?? label ?? ""}
+        showTitle={false}
+        open={open}
+        onOpenChange={setOpen}
+        anchor={anchor}
+        side={side}
+        align={align}
+        modal={modal}
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        {items}
+      </AnchoredMenu>
+    </DropdownInternal>
+  );
+}
+
+/**
+ * Manages the dropdown's value, which may be controlled or uncontrolled.
+ */
+function useDropdownValue<K>(
+  controlledValue: K | undefined,
+  defaultValue: K | undefined,
+  onValueChange: ((value: K) => void) | undefined,
+): [K | null, (value: K) => void] {
+  const [uncontrolledValue, setUncontrolledValue] = useState<K | undefined>(
+    defaultValue,
+  );
+  const value = controlledValue ?? uncontrolledValue ?? null;
+
+  const setValue = useCallback(
+    (value: K) => {
+      setUncontrolledValue(value);
+      onValueChange?.(value);
+    },
+    [onValueChange],
+  );
+
+  return [value, setValue];
+}
+
+type DropdownInternalProps<K> = {
+  containerRef?: Ref<HTMLDivElement>;
+  className?: string;
+  label: string | null;
+  labelId: string;
+  helpLabel?: string;
+  error?: string;
+  disabled: boolean;
+  open: boolean;
+  value: K | null;
+  renderItem: (value: K | null) => React.ReactNode;
+  trigger?: (props: DropdownTriggerProps) => React.ReactNode;
+  triggerProps: DropdownTriggerProps;
+  /**
+   * The ref for the default trigger button. Applied after `triggerProps`, so
+   * it takes precedence over `triggerProps.ref`.
+   */
+  buttonRef: Ref<HTMLButtonElement>;
+  /**
+   * Extra props for the default trigger button.
+   */
+  buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
+  /**
+   * The list of values (the listbox or menu).
+   */
+  children: React.ReactNode;
+};
+
+/**
+ * The parts common to both variants of the dropdown: the label, the trigger,
+ * the help label and the error message, around the list of values.
+ */
+function DropdownInternal<K>({
+  containerRef,
+  className,
+  label,
+  labelId,
+  helpLabel,
+  error,
+  disabled,
+  open,
+  value,
+  renderItem,
+  trigger,
+  triggerProps,
+  buttonRef,
+  buttonProps,
+  children,
+}: DropdownInternalProps<K>) {
+  const currentContent = useMemo(() => renderItem(value), [value, renderItem]);
+
   const buttonClasses = classNames({
     [styles["trigger-button"]]: true,
     [styles.placeholder]: value === null,
@@ -458,6 +527,7 @@ function MenuDropdown<K extends string | number>({
 
   return (
     <div
+      ref={containerRef}
       className={classNames(className, styles.container)}
       aria-invalid={Boolean(error)}
     >
@@ -473,30 +543,17 @@ function MenuDropdown<K extends string | number>({
         trigger(triggerProps)
       ) : (
         <button
-          type="button"
           className={buttonClasses}
           {...triggerProps}
-          {...props}
+          ref={buttonRef}
+          {...buttonProps}
           disabled={disabled}
         >
           {currentContent}
           <ChevronDown className={styles.chevron} width="24" height="24" />
         </button>
       )}
-      <AnchoredMenu
-        id={contentId}
-        title={menuTitle ?? label ?? ""}
-        showTitle={false}
-        open={open}
-        onOpenChange={setOpen}
-        anchor={anchor}
-        side={side}
-        align={align}
-        modal={modal}
-        onCloseAutoFocus={onCloseAutoFocus}
-      >
-        {items}
-      </AnchoredMenu>
+      {children}
       {!error && helpLabel && <span className={styles.help}>{helpLabel}</span>}
       {error && (
         <span className={styles.error}>
