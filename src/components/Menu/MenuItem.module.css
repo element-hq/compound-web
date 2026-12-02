@@ -76,7 +76,7 @@ button.item {
 }
 
 .item[data-kind="primary"] > .icon {
-  color: var(--cpd-color-icon-primary);
+  color: var(--cpd-color-icon-secondary);
 }
 
 .item[data-kind="primary"] > .nav-hint {
@@ -113,6 +113,10 @@ button.item {
   .item.interactive[data-kind="primary"]:hover,
   .item[data-state][data-kind="primary"]:hover {
     background: var(--cpd-color-bg-action-secondary-hovered);
+
+    > .icon {
+      color: var(--cpd-color-icon-primary);
+    }
   }
 
   .item.interactive[data-kind="critical"]:hover,
@@ -133,6 +137,10 @@ button.item {
 .item.interactive[data-kind="primary"]:active,
 .item[data-state][data-kind="primary"]:active {
   background: var(--cpd-color-bg-action-secondary-pressed);
+
+  > .icon {
+    color: var(--cpd-color-icon-primary);
+  }
 }
 
 .item.interactive[data-kind="critical"]:active,
