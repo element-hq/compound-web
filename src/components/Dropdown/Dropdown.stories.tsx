@@ -124,6 +124,8 @@ export const WithCustomTrigger: Story = {
  * beside the trigger.
  */
 export const MenuVariant: Story = {
+  // Test-only story: hidden from the sidebar and docs page, but still run by tests
+  tags: ["!dev", "!autodocs"],
   args: {
     variant: "menu",
     defaultValue: "Option2",
