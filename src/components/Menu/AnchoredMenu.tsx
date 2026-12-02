@@ -141,11 +141,6 @@ const AnchoredSubMenuWrapper: FC<SubMenuWrapperProps> = ({
   );
 };
 
-const CLOSE_KEY_FOR_SIDE: Record<string, string | undefined> = {
-  right: "ArrowLeft",
-  left: "ArrowRight",
-};
-
 /**
  * A menu that is opened by setting `open`, and positioned against any element
  * or rectangle rather than a trigger. Opened from a menu item, and positioned
@@ -222,23 +217,6 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
     [onCloseAutoFocusProp, parentContext],
   );
 
-  // Radix only closes submenus with the arrow key pointing back at their
-  // trigger, so do the same here for menus to the side of their anchor.
-  const onKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLDivElement>) => {
-      const placedSide = e.currentTarget.getAttribute("data-side") ?? side;
-      if (
-        e.key === CLOSE_KEY_FOR_SIDE[placedSide] &&
-        e.target instanceof Element &&
-        e.target.closest("[data-radix-menu-content]") === e.currentTarget
-      ) {
-        e.preventDefault();
-        onOpenChange(false);
-      }
-    },
-    [side, onOpenChange],
-  );
-
   return (
     <Root open={open} onOpenChange={onOpenChange} modal={modal}>
       <Anchor virtualRef={virtualRef} />
@@ -250,7 +228,6 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
           sideOffset={sideOffset}
           alignOffset={alignOffset}
           onCloseAutoFocus={onCloseAutoFocus}
-          onKeyDown={onKeyDown}
         >
           <FloatingMenu
             ref={contentRef}

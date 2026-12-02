@@ -165,17 +165,6 @@ describe("AnchoredMenu", () => {
     expect(outerMenu()).toBeInTheDocument();
   });
 
-  it("closes on the arrow key pointing back at its anchor", async () => {
-    const user = userEvent.setup();
-    render(<Nested />);
-    await openInner(user);
-
-    await user.keyboard("{ArrowLeft}");
-
-    await waitFor(() => expect(innerItem()).not.toBeInTheDocument());
-    expect(outerMenu()).toBeInTheDocument();
-  });
-
   it("does not drive the parent menu's keyboard navigation", async () => {
     const user = userEvent.setup();
     render(<Nested />);
