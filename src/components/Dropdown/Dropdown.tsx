@@ -40,14 +40,6 @@ import {
 import { MenuContext } from "../Menu/MenuContext";
 import { MenuItem } from "../Menu/MenuItem";
 
-// The arrow key, pressed on the trigger, that opens the menu on each side
-const OPEN_KEY_FOR_SIDE: Record<string, string | undefined> = {
-  right: "ArrowRight",
-  left: "ArrowLeft",
-  bottom: "ArrowDown",
-  top: "ArrowUp",
-};
-
 /**
  * Props injected into the trigger render function.
  */
@@ -427,20 +419,6 @@ function MenuDropdown<K extends string | number>({
     setOpen((open) => !open);
   }, [disabled]);
 
-  // Enter and Space are handled by the trigger being a button. The arrow key
-  // pointing at the menu opens it too, as it would a submenu. Other arrow keys
-  // are left to the parent menu's keyboard navigation.
-  const onKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (disabled) return;
-      if (e.key === OPEN_KEY_FOR_SIDE[side]) {
-        e.preventDefault();
-        setOpen(true);
-      }
-    },
-    [disabled, side],
-  );
-
   // Plain items, without radios: the current value isn't shown in the menu.
   // An option to use radio items could be added if needed.
   const items = values.map((v) => (
@@ -467,7 +445,6 @@ function MenuDropdown<K extends string | number>({
     "aria-controls": open ? contentId : undefined,
     "aria-expanded": open,
     onClick,
-    onKeyDown,
     ref: setTriggerRef,
   };
   if (label) triggerProps["aria-labelledby"] = labelId;

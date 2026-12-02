@@ -205,16 +205,6 @@ describe("Dropdown menu variant", () => {
     expect(item("Option 1")).not.toBeInTheDocument();
   });
 
-  it("opens with the right arrow key and focuses the first item", async () => {
-    const user = userEvent.setup();
-    render(<MenuVariantInsideMenu />);
-    screen.getByRole("button", { name: "Choose an option" }).focus();
-
-    await user.keyboard("{ArrowRight}");
-
-    await waitFor(() => expect(item("Option 1")).toHaveFocus());
-  });
-
   it("leaves the down arrow key to the parent menu", async () => {
     const user = userEvent.setup();
     render(<MenuVariantInsideMenu />);
