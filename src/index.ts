@@ -40,6 +40,7 @@ export { MenuScrollArea } from "./components/Menu/MenuScrollArea";
 export { MenuScrollSection } from "./components/Menu/MenuScrollSection";
 export { SubMenu } from "./components/Menu/SubMenu";
 export { RadioMenuItem } from "./components/Menu/RadioMenuItem";
+export { OptionMenuItem } from "./components/Menu/OptionMenuItem";
 export { Progress } from "./components/Progress/Progress";
 export { Search } from "./components/Search/Search";
 export { Separator } from "./components/Separator/Separator";
