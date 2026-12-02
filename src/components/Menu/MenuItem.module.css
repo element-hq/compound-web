@@ -61,7 +61,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .nav-hint {
-  /* Hidden until the item is hovered over */
+  /* Hidden for default menu items */
   display: none;
   flex-shrink: 0;
 }
@@ -97,16 +97,22 @@ button.item {
   display: initial;
 }
 
-.item[data-state] > .nav-hint ~ * {
-  display: none;
-}
-
 .item[data-state="open"][data-kind="primary"] {
   background: var(--cpd-color-bg-action-secondary-hovered);
 }
 
 .item[data-state="open"][data-kind="critical"] {
   background: var(--cpd-color-bg-critical-subtle);
+}
+
+.item[data-kind].disabled {
+  pointer-events: none;
+}
+
+.item[data-kind].disabled > .label,
+.item[data-kind].disabled > .icon,
+.item[data-kind].disabled > .nav-hint {
+  color: var(--cpd-color-text-disabled);
 }
 
 @media (hover) {
@@ -123,15 +129,6 @@ button.item {
   .item[data-state][data-kind="critical"]:hover {
     background: var(--cpd-color-bg-critical-subtle);
   }
-
-  /* Replace the children with the navigation hint on hover */
-  .item.interactive:hover > .nav-hint {
-    display: initial;
-  }
-
-  .item.interactive:hover > .nav-hint ~ * {
-    display: none;
-  }
 }
 
 .item.interactive[data-kind="primary"]:active,
@@ -146,14 +143,4 @@ button.item {
 .item.interactive[data-kind="critical"]:active,
 .item[data-state][data-kind="critical"]:active {
   background: var(--cpd-color-bg-critical-subtle-hovered);
-}
-
-.item[data-kind].disabled {
-  pointer-events: none;
-}
-
-.item[data-kind].disabled > .label,
-.item[data-kind].disabled > .icon,
-.item[data-kind].disabled > .nav-hint {
-  color: var(--cpd-color-text-disabled);
 }

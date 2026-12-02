@@ -48,7 +48,6 @@ export const CheckboxMenuItem = forwardRef<HTMLInputElement, Props>(
         aria-checked={checked}
         className={className}
         label={label}
-        hideChevron
         onSelect={onSelect}
         disabled={disabled}
         Icon={

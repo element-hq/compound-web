@@ -49,7 +49,6 @@ export const ToggleMenuItem = forwardRef<HTMLInputElement, Props>(
         className={className}
         Icon={Icon}
         label={label}
-        hideChevron
         onSelect={onSelect}
         disabled={disabled}
         onClick={onClick}
