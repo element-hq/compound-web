@@ -31,7 +31,14 @@ export const OptionMenuItem: FC<Props> = ({ checked, ...props }) => {
   // etc. to communicate its state.
   return (
     <MenuItem as="div" role="menuitemradio" aria-checked={checked} {...props}>
-      {checked && <CheckIcon className={styles.check} width={24} height={24} />}
+      {checked && (
+        <CheckIcon
+          aria-hidden
+          className={styles.check}
+          width={24}
+          height={24}
+        />
+      )}
     </MenuItem>
   );
 };
