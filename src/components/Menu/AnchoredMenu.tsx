@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 import React, {
   type FC,
   type ReactNode,
-  type RefObject,
   useCallback,
   useContext,
   useLayoutEffect,
@@ -35,13 +34,6 @@ import {
 import { usePortalRoot } from "../PortalRoot/PortalRoot";
 import { useDeferredSubMenuOpen } from "./useDeferredSubMenuOpen";
 
-/**
- * What an AnchoredMenu is positioned against: an element, or a function
- * returning a rectangle in viewport coordinates. Either is read every time the
- * menu's position is updated (on open, scroll and resize).
- */
-export type MenuAnchor = RefObject<Element | null> | (() => DOMRect);
-
 export interface AnchoredMenuProps {
   /**
    * The menu title.
@@ -62,9 +54,11 @@ export interface AnchoredMenuProps {
    */
   onOpenChange: (open: boolean) => void;
   /**
-   * What the menu is positioned against.
+   * Returns the rectangle, in viewport coordinates, that the menu is
+   * positioned against. Called every time the menu's position is updated (on
+   * open, scroll and resize).
    */
-  anchor: MenuAnchor;
+  anchor: () => DOMRect;
   /**
    * The side of the anchor on which to place the menu. The menu may still end
    * up on the other side if there isn't enough space.
@@ -172,12 +166,7 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
 
   const virtualRef = useMemo(
     () => ({
-      current: {
-        getBoundingClientRect: (): DOMRect =>
-          typeof anchor === "function"
-            ? anchor()
-            : (anchor.current?.getBoundingClientRect() ?? new DOMRect()),
-      },
+      current: { getBoundingClientRect: anchor },
     }),
     [anchor],
   );

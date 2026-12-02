@@ -56,7 +56,9 @@ function Nested({
         title="Inner"
         open={innerOpen}
         onOpenChange={setInnerOpen}
-        anchor={triggerRef}
+        anchor={() =>
+          triggerRef.current?.getBoundingClientRect() ?? new DOMRect()
+        }
       >
         <MenuItem
           label="Inner item"

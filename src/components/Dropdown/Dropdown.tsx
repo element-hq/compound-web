@@ -32,11 +32,7 @@ import React, {
 import classNames from "classnames";
 
 import styles from "./Dropdown.module.css";
-import {
-  AnchoredMenu,
-  type AnchoredMenuProps,
-  type MenuAnchor,
-} from "../Menu/AnchoredMenu";
+import { AnchoredMenu } from "../Menu/AnchoredMenu";
 import { MenuContext } from "../Menu/MenuContext";
 import { MenuItem } from "../Menu/MenuItem";
 
@@ -57,7 +53,7 @@ export type DropdownTriggerProps = {
   onKeyDown?: (e: KeyboardEvent<Element>) => void;
   /**
    * Set in the "menu" variant, where the trigger element is used to position
-   * the menu when there is no parent menu or `anchor`.
+   * the menu when there is no parent menu.
    */
   ref?: RefCallback<HTMLElement>;
 };
@@ -70,27 +66,6 @@ type DropdownMenuVariantProps = {
    * The accessible name of the menu. Defaults to `label` if set.
    */
   menuTitle?: string;
-  /**
-   * What the menu is positioned against. By default, inside a Menu, the menu
-   * goes beside the parent menu, level with the trigger, as a submenu would.
-   * Elsewhere, it goes beside the trigger.
-   */
-  anchor?: MenuAnchor;
-  /**
-   * The side of the anchor on which to place the menu.
-   * @default right
-   */
-  side?: AnchoredMenuProps["side"];
-  /**
-   * The edge along which the menu and anchor are aligned.
-   * @default start
-   */
-  align?: AnchoredMenuProps["align"];
-  /**
-   * Whether the rest of the page is inert while the menu is open.
-   * @default true
-   */
-  modal?: boolean;
   /**
    * Event handler called when focus moves back out of the menu after it
    * closes. Call event.preventDefault to handle focus yourself, eg. if the
@@ -188,10 +163,6 @@ export function Dropdown<K extends string | number = string>({
 
 const MENU_VARIANT_PROP_NAMES = [
   "menuTitle",
-  "anchor",
-  "side",
-  "align",
-  "modal",
   "onCloseAutoFocus",
 ] as const satisfies (keyof DropdownMenuVariantProps)[];
 
@@ -325,10 +296,6 @@ function MenuDropdown<K extends string | number>({
   ref,
   disabled = false,
   menuTitle,
-  anchor: anchorProp,
-  side = "right",
-  align = "start",
-  modal = true,
   onCloseAutoFocus,
   ...props
 }: Omit<DropdownProps<K>, "variant">) {
@@ -359,7 +326,7 @@ function MenuDropdown<K extends string | number>({
   // Inside a menu, span the parent menu horizontally and the trigger
   // vertically, so the menu goes beside the parent menu level with the
   // trigger, like a submenu.
-  const defaultAnchor = useCallback((): DOMRect => {
+  const anchor = useCallback((): DOMRect => {
     const triggerRect =
       triggerRef.current?.getBoundingClientRect() ?? new DOMRect();
     const parentRect =
@@ -372,7 +339,6 @@ function MenuDropdown<K extends string | number>({
       triggerRect.height,
     );
   }, [parentContext]);
-  const anchor = anchorProp ?? defaultAnchor;
 
   const onClick = useCallback(() => {
     if (disabled) return;
@@ -432,9 +398,6 @@ function MenuDropdown<K extends string | number>({
         open={open}
         onOpenChange={setOpen}
         anchor={anchor}
-        side={side}
-        align={align}
-        modal={modal}
         onCloseAutoFocus={onCloseAutoFocus}
       >
         {items}
