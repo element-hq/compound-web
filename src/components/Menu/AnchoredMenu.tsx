@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 import React, {
   type FC,
   type ReactNode,
-  useCallback,
   useContext,
   useLayoutEffect,
   useMemo,
@@ -90,13 +89,6 @@ export interface AnchoredMenuProps {
    */
   id?: string;
   /**
-   * Event handler called when focus moves back out of the menu after it closes.
-   * By default, focus goes back to whatever had it when the menu opened, or,
-   * if that element has gone, to the menu this one was opened from.
-   * Call event.preventDefault to handle focus yourself.
-   */
-  onCloseAutoFocus?: (e: Event) => void;
-  /**
    * The menu contents (typically MenuItem elements).
    */
   children: ReactNode;
@@ -157,7 +149,6 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
   alignOffset = -20,
   modal = true,
   id,
-  onCloseAutoFocus: onCloseAutoFocusProp,
   children: childrenProp,
 }) => {
   const portalRoot = usePortalRoot();
@@ -191,20 +182,6 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
     if (open) focusedOnOpenRef.current = document.activeElement;
   }, [open]);
 
-  const onCloseAutoFocus = useCallback(
-    (e: Event) => {
-      onCloseAutoFocusProp?.(e);
-      if (e.defaultPrevented) return;
-      if (focusedOnOpenRef.current?.isConnected) return;
-      const fallback = parentContext?.contentRef?.current;
-      if (fallback) {
-        e.preventDefault();
-        fallback.focus();
-      }
-    },
-    [onCloseAutoFocusProp, parentContext],
-  );
-
   return (
     <Root open={open} onOpenChange={onOpenChange} modal={modal}>
       <Anchor virtualRef={virtualRef} />
@@ -215,7 +192,6 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
           align={align}
           sideOffset={sideOffset}
           alignOffset={alignOffset}
-          onCloseAutoFocus={onCloseAutoFocus}
         >
           <FloatingMenu
             ref={contentRef}

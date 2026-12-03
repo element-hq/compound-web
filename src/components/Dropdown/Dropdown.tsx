@@ -66,12 +66,6 @@ type DropdownMenuVariantProps = {
    * The accessible name of the menu. Defaults to `label` if set.
    */
   menuTitle?: string;
-  /**
-   * Event handler called when focus moves back out of the menu after it
-   * closes. Call event.preventDefault to handle focus yourself, eg. if the
-   * trigger is replaced once a value is selected.
-   */
-  onCloseAutoFocus?: (e: Event) => void;
 };
 
 type DropdownProps<K = string> = {
@@ -163,7 +157,6 @@ export function Dropdown<K extends string | number = string>({
 
 const MENU_VARIANT_PROP_NAMES = [
   "menuTitle",
-  "onCloseAutoFocus",
 ] as const satisfies (keyof DropdownMenuVariantProps)[];
 
 function ListboxDropdown<K extends string | number>({
@@ -296,7 +289,6 @@ function MenuDropdown<K extends string | number>({
   ref,
   disabled = false,
   menuTitle,
-  onCloseAutoFocus,
   ...props
 }: Omit<DropdownProps<K>, "variant">) {
   const [value, setValue] = useDropdownValue(
@@ -406,7 +398,6 @@ function MenuDropdown<K extends string | number>({
         // this menu modal too, it would hide the parent menu, focusable items
         // and all, from assistive technology.
         modal={false}
-        onCloseAutoFocus={onCloseAutoFocus}
       >
         {items}
       </AnchoredMenu>
