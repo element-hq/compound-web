@@ -43,6 +43,8 @@ type Props<C extends MenuItemElement> = {
     disabled?: boolean;
     /**
      * Whether to hide the chevron navigation hint.
+     * @deprecated Ignored, as chevrons are now always hidden on normal menu
+     *   items, and always shown on submenu trigger items.
      */
     hideChevron?: boolean;
 } & Omit<ComponentPropsWithoutRef<C>, "onSelect" | "onClick">;
