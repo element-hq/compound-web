@@ -7,9 +7,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import ChevronDown from "@vector-im/compound-design-tokens/assets/web/icons/chevron-down";
-import Check from "@vector-im/compound-design-tokens/assets/web/icons/check";
-import Error from "@vector-im/compound-design-tokens/assets/web/icons/error-solid";
+import ChevronDownIcon from "@vector-im/compound-design-tokens/assets/web/icons/chevron-down";
+import CheckIcon from "@vector-im/compound-design-tokens/assets/web/icons/check";
+import ErrorIcon from "@vector-im/compound-design-tokens/assets/web/icons/error-solid";
 
 import React, {
   type Dispatch,
@@ -308,8 +308,7 @@ function MenuDropdown<K extends string | number>({
   const [open, setOpen] = useState(false);
   const parentContext = useContext(MenuContext);
   if (!parentContext) {
-    // `Error` is the error icon in this file
-    throw new globalThis.Error(
+    throw new Error(
       'Dropdown with variant="menu" must be rendered inside a Menu or ContextMenu',
     );
   }
@@ -522,14 +521,14 @@ function DropdownInternal<K>({
           disabled={disabled}
         >
           {currentContent}
-          <ChevronDown className={styles.chevron} width="24" height="24" />
+          <ChevronDownIcon className={styles.chevron} width="24" height="24" />
         </button>
       )}
       {children}
       {!error && helpLabel && <span className={styles.help}>{helpLabel}</span>}
       {error && (
         <span className={styles.error}>
-          <Error width="20" height="20" />
+          <ErrorIcon width="20" height="20" />
           {error}
         </span>
       )}
@@ -578,7 +577,8 @@ const DropdownItem = memo(function DropdownItem({
       aria-selected={isSelected}
       {...props}
     >
-      <span>{children}</span> {isSelected && <Check width="20" height="20" />}
+      <span>{children}</span>{" "}
+      {isSelected && <CheckIcon width="20" height="20" />}
     </li>
   );
 });
