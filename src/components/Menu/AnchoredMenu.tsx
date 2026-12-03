@@ -152,7 +152,6 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
   children: childrenProp,
 }) => {
   const portalRoot = usePortalRoot();
-  const parentContext = useContext(MenuContext);
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   const virtualRef = useMemo(
