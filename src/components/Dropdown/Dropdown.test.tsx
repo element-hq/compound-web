@@ -19,7 +19,6 @@ const {
   WithHelpLabel,
   WithError,
   WithDefaultValue,
-  MenuVariant,
   MenuVariantInsideMenu,
 } = composeStories(stories);
 
@@ -145,31 +144,42 @@ describe("Dropdown menu variant", () => {
   const item = (name: string): HTMLElement | null =>
     screen.queryByRole("menuitem", { name });
 
-  it("renders a closed menu variant", () => {
-    const { container } = render(<MenuVariant />);
-    expect(container).toMatchSnapshot();
+  const trigger = (): HTMLElement =>
+    screen.getByRole("button", { name: "Choose an option" });
+
+  it("must be inside a menu", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() =>
+      render(
+        <Dropdown
+          variant="menu"
+          label="Label"
+          values={["1"]}
+          renderItem={(v) => v}
+        />,
+      ),
+    ).toThrow(/must be rendered inside a Menu/);
   });
 
   it("gives the trigger menu button semantics", async () => {
     const user = userEvent.setup();
-    render(<MenuVariant />);
-    const trigger = screen.getByRole("button", { name: /Label/ });
-    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(trigger).not.toHaveAttribute("role");
+    render(<MenuVariantInsideMenu />);
+    expect(trigger()).toHaveAttribute("aria-haspopup", "menu");
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    expect(trigger()).not.toHaveAttribute("role");
 
-    await user.click(trigger);
+    await user.click(trigger());
 
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const menu = screen.getByRole("menu", { name: "Label" });
-    expect(trigger).toHaveAttribute("aria-controls", menu.id);
+    expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    const menu = screen.getByRole("menu", { name: "Options" });
+    expect(trigger()).toHaveAttribute("aria-controls", menu.id);
   });
 
   it("shows the values as plain menu items, without radios", async () => {
     const user = userEvent.setup();
-    render(<MenuVariant />);
+    render(<MenuVariantInsideMenu />);
 
-    await user.click(screen.getByRole("button", { name: /Label/ }));
+    await user.click(trigger());
 
     expect(item("Option 1")).toBeInTheDocument();
     expect(item("Option 2")).toBeInTheDocument();
@@ -180,19 +190,40 @@ describe("Dropdown menu variant", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("selects a value and closes", async () => {
+  it("leaves the parent menu accessible", async () => {
     const user = userEvent.setup();
-    // Storybook's fn(), to match the type of the story's args
-    const onValueChange = fn();
-    render(<MenuVariant onValueChange={onValueChange} />);
-    const trigger = screen.getByRole("button", { name: /Label/ });
-    await user.click(trigger);
+    render(<MenuVariantInsideMenu />);
 
-    await user.click(item("Option 3")!);
+    await user.click(trigger());
 
-    expect(onValueChange).toHaveBeenCalledWith("Option3");
-    await waitFor(() => expect(item("Option 3")).not.toBeInTheDocument());
-    expect(trigger).toHaveTextContent("Option 3");
+    expect(screen.getByRole("menu", { name: "Options" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "Open menu" })).toBeInTheDocument();
+    expect(trigger().closest("[aria-hidden=true]")).toBeNull();
+  });
+
+  it("closes when the trigger is clicked again", async () => {
+    const user = userEvent.setup();
+    render(<MenuVariantInsideMenu />);
+    await user.click(trigger());
+    expect(item("Option 1")).toBeInTheDocument();
+
+    await user.click(trigger());
+
+    await waitFor(() => expect(item("Option 1")).not.toBeInTheDocument());
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes, leaving the parent menu open, when clicking outside", async () => {
+    const user = userEvent.setup();
+    render(<MenuVariantInsideMenu />);
+    await user.click(trigger());
+    expect(item("Option 1")).toBeInTheDocument();
+
+    // The parent menu's title
+    await user.click(screen.getByRole("heading", { name: "Settings" }));
+
+    await waitFor(() => expect(item("Option 1")).not.toBeInTheDocument());
+    expect(screen.getByRole("menu", { name: "Open menu" })).toBeVisible();
   });
 
   it("does not open on hover", async () => {
@@ -261,9 +292,9 @@ describe("Dropdown menu variant", () => {
 
   it("does nothing when disabled", async () => {
     const user = userEvent.setup();
-    render(<MenuVariant disabled />);
+    render(<MenuVariantInsideMenu disabled />);
 
-    await user.click(screen.getByRole("button", { name: /Label/ }));
+    await user.click(trigger());
 
     expect(item("Option 1")).not.toBeInTheDocument();
   });

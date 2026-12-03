@@ -119,26 +119,6 @@ export const WithCustomTrigger: Story = {
   },
 };
 
-/**
- * The "menu" variant shows the values as a floating menu of items,
- * beside the trigger.
- */
-export const MenuVariant: Story = {
-  // Test-only story: hidden from the sidebar and docs page, but still run by tests
-  tags: ["!dev", "!autodocs"],
-  args: {
-    variant: "menu",
-    defaultValue: "Option2",
-  },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole("button", { name: /Label/ }));
-    await expect(
-      body.findByRole("menuitem", { name: "Option 2" }),
-    ).resolves.toBeVisible();
-  },
-};
-
 const InMenuTemplate: React.FC<ComponentProps<typeof Dropdown<string>>> = (
   props,
 ) => {
@@ -168,9 +148,10 @@ const InMenuTemplate: React.FC<ComponentProps<typeof Dropdown<string>>> = (
 };
 
 /**
- * Inside a Menu, the "menu" variant opens beside the parent menu, level with
- * the trigger, like a submenu. Unlike a submenu, it only opens on click or
- * with the keyboard (Enter, Space or the right arrow key).
+ * The "menu" variant, which must be inside a Menu, shows the values as a
+ * floating menu of items beside the parent menu, level with the trigger, like
+ * a submenu. Unlike a submenu, it only opens on click or with the keyboard
+ * (Enter, Space or the right arrow key).
  */
 export const MenuVariantInsideMenu: Story = {
   render: (args) => (

@@ -53,7 +53,7 @@ export type DropdownTriggerProps = {
   onKeyDown?: (e: KeyboardEvent<Element>) => void;
   /**
    * Set in the "menu" variant, where the trigger element is used to position
-   * the menu when there is no parent menu.
+   * the menu level with it.
    */
   ref?: RefCallback<HTMLElement>;
 };
@@ -137,9 +137,9 @@ type DropdownProps<K = string> = {
    * How the values are presented.
    * - `"listbox"`: a list attached below the trigger, as in a form.
    * - `"menu"`: a floating menu of items positioned beside the parent
-   *   menu (when inside a Menu) or the trigger, which only opens and closes on
-   *   click or keyboard. Use this inside menus. In a menu shown as a drawer
-   *   (on mobile), the items are shown in the drawer itself instead.
+   *   menu, which only opens and closes on click or keyboard. Must be rendered
+   *   inside a Menu or ContextMenu. In a menu shown as a drawer (on mobile),
+   *   the items are shown in the drawer itself instead.
    * @default "listbox"
    */
   variant?: "listbox" | "menu";
@@ -307,6 +307,12 @@ function MenuDropdown<K extends string | number>({
 
   const [open, setOpen] = useState(false);
   const parentContext = useContext(MenuContext);
+  if (!parentContext) {
+    // `Error` is the error icon in this file
+    throw new globalThis.Error(
+      'Dropdown with variant="menu" must be rendered inside a Menu or ContextMenu',
+    );
+  }
   const labelId = useId();
   const contentId = useId();
 
@@ -323,14 +329,13 @@ function MenuDropdown<K extends string | number>({
     [ref],
   );
 
-  // Inside a menu, span the parent menu horizontally and the trigger
-  // vertically, so the menu goes beside the parent menu level with the
-  // trigger, like a submenu.
+  // Span the parent menu horizontally and the trigger vertically, so the menu
+  // goes beside the parent menu level with the trigger, like a submenu.
   const anchor = useCallback((): DOMRect => {
     const triggerRect =
       triggerRef.current?.getBoundingClientRect() ?? new DOMRect();
     const parentRect =
-      parentContext?.contentRef?.current?.getBoundingClientRect();
+      parentContext.contentRef?.current?.getBoundingClientRect();
     if (!parentRect) return triggerRect;
     return new DOMRect(
       parentRect.x,
@@ -358,7 +363,7 @@ function MenuDropdown<K extends string | number>({
 
   // In a menu shown as a drawer, show the items in the drawer itself, as
   // SubMenu does.
-  if (parentContext && parentContext.MenuItemWrapper == null) {
+  if (parentContext.MenuItemWrapper == null) {
     return (
       <div role="group" aria-label={menuTitle ?? label ?? undefined}>
         {items}
@@ -398,6 +403,10 @@ function MenuDropdown<K extends string | number>({
         open={open}
         onOpenChange={setOpen}
         anchor={anchor}
+        // The parent menu has already made the rest of the page inert. Were
+        // this menu modal too, it would hide the parent menu, focusable items
+        // and all, from assistive technology.
+        modal={false}
         onCloseAutoFocus={onCloseAutoFocus}
       >
         {items}
