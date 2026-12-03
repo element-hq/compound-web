@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 import React, {
   type FC,
   type ReactNode,
-  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
