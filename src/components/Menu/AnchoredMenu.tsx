@@ -1,0 +1,208 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import React, {
+  type FC,
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import {
+  Root,
+  Anchor,
+  Portal,
+  Content,
+  Item,
+  Sub,
+  SubTrigger,
+  SubContent,
+} from "@radix-ui/react-menu";
+import { FloatingMenu } from "./FloatingMenu";
+import {
+  MenuContext,
+  type MenuData,
+  type MenuItemWrapperProps,
+  type SubMenuWrapperProps,
+} from "./MenuContext";
+import { usePortalRoot } from "../PortalRoot/PortalRoot";
+import { useDeferredSubMenuOpen } from "./useDeferredSubMenuOpen";
+
+export interface AnchoredMenuProps {
+  /**
+   * The menu title.
+   */
+  title: string;
+  /**
+   * Whether the title is displayed. If false, it is still used as the menu's
+   * accessible name.
+   * @default true
+   */
+  showTitle?: boolean;
+  /**
+   * Whether the menu is open.
+   */
+  open: boolean;
+  /**
+   * Event handler called when the open state of the menu changes.
+   */
+  onOpenChange: (open: boolean) => void;
+  /**
+   * Returns the rectangle, in viewport coordinates, that the menu is
+   * positioned against. Called every time the menu's position is updated (on
+   * open, scroll and resize).
+   */
+  anchor: () => DOMRect;
+  /**
+   * The side of the anchor on which to place the menu. The menu may still end
+   * up on the other side if there isn't enough space.
+   * @default right
+   */
+  side?: "top" | "right" | "bottom" | "left";
+  /**
+   * The edge along which the menu and anchor are aligned.
+   * @default start
+   */
+  align?: "start" | "center" | "end";
+  /**
+   * The distance in pixels between the menu and the anchor.
+   * @default 4
+   */
+  sideOffset?: number;
+  /**
+   * The offset in pixels from the alignment edge.
+   * @default -20
+   */
+  alignOffset?: number;
+  /**
+   * Whether the rest of the page is inert while the menu is open.
+   * @default true
+   */
+  modal?: boolean;
+  /**
+   * The id of the menu element, for use with aria-controls.
+   */
+  id?: string;
+  /**
+   * The menu contents (typically MenuItem elements).
+   */
+  children: ReactNode;
+}
+
+const AnchoredMenuItemWrapper: FC<MenuItemWrapperProps> = ({
+  onSelect,
+  children,
+}) => (
+  <Item onSelect={onSelect ?? undefined} asChild>
+    {children}
+  </Item>
+);
+
+const AnchoredSubMenuWrapper: FC<SubMenuWrapperProps> = ({
+  trigger,
+  children,
+  open: openProp,
+  onOpenChange,
+}) => {
+  const portalRoot = usePortalRoot();
+  const open = useDeferredSubMenuOpen(openProp);
+
+  return (
+    <Sub open={open} onOpenChange={onOpenChange}>
+      <SubTrigger asChild>{trigger}</SubTrigger>
+      <Portal container={portalRoot}>
+        <SubContent asChild sideOffset={4} alignOffset={-20}>
+          <FloatingMenu title="" showTitle={false}>
+            {children}
+          </FloatingMenu>
+        </SubContent>
+      </Portal>
+    </Sub>
+  );
+};
+
+/**
+ * A menu that is opened by setting `open`, and positioned against any element
+ * or rectangle rather than a trigger. Opened from a menu item, and positioned
+ * against the menu the item is in, it looks like a submenu but only opens and
+ * closes when told to.
+ *
+ * The caller is responsible for the element that opens the menu, including
+ * its aria-haspopup, aria-expanded and aria-controls attributes.
+ */
+// This is an internal component for now. Consumers should use it via
+// Dropdown's "menu" variant.
+export const AnchoredMenu: FC<AnchoredMenuProps> = ({
+  title,
+  showTitle = true,
+  open,
+  onOpenChange,
+  anchor,
+  side = "right",
+  align = "start",
+  sideOffset = 4,
+  alignOffset = -20,
+  modal = true,
+  id,
+  children: childrenProp,
+}) => {
+  const portalRoot = usePortalRoot();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+
+  const virtualRef = useMemo(
+    () => ({
+      current: { getBoundingClientRect: anchor },
+    }),
+    [anchor],
+  );
+
+  const context: MenuData = useMemo(
+    () => ({
+      MenuItemWrapper: AnchoredMenuItemWrapper,
+      SubMenuWrapper: AnchoredSubMenuWrapper,
+      onOpenChange,
+      contentRef,
+    }),
+    [onOpenChange],
+  );
+
+  // Remember what had focus when the menu opened, so that if it has gone by
+  // the time the menu closes (eg. the trigger was replaced by the selected
+  // value) focus can go somewhere sensible rather than the document body.
+  // Layout effects run before Radix moves focus into the menu (in a passive
+  // effect), so this sees the element that had focus beforehand.
+  const focusedOnOpenRef = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    if (open) focusedOnOpenRef.current = document.activeElement;
+  }, [open]);
+
+  return (
+    <Root open={open} onOpenChange={onOpenChange} modal={modal}>
+      <Anchor virtualRef={virtualRef} />
+      <Portal container={portalRoot}>
+        <Content
+          asChild
+          side={side}
+          align={align}
+          sideOffset={sideOffset}
+          alignOffset={alignOffset}
+        >
+          <FloatingMenu
+            ref={contentRef}
+            id={id}
+            title={title}
+            showTitle={showTitle}
+          >
+            <MenuContext.Provider value={context}>
+              {childrenProp}
+            </MenuContext.Provider>
+          </FloatingMenu>
+        </Content>
+      </Portal>
+    </Root>
+  );
+};
