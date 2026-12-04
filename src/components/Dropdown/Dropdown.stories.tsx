@@ -165,6 +165,12 @@ export const MenuVariantInsideMenu: Story = {
   tags: ["axe-exclude"],
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
+    // Wait for the outer menu's slide-in animation to finish before opening
+    // the dropdown: the dropdown's menu is positioned against the trigger's
+    // position at the time it opens, so opening it mid-animation would make
+    // its position (and therefore the screenshot) vary between runs.
+    const outerMenu = await body.findByRole("menu");
+    await Promise.all(outerMenu.getAnimations().map((a) => a.finished));
     await userEvent.click(
       await body.findByRole("button", { name: "Choose an option" }),
     );
