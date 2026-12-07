@@ -13,6 +13,7 @@ Please see LICENSE files in the repository root for full details.
   border-radius: 0.5rem;
   padding: var(--cpd-space-3x) var(--cpd-space-4x);
   box-sizing: border-box;
+  font: var(--cpd-font-body-md-regular);
 
   /**
   * Disable contextual alternate ligatures in inputs
@@ -62,4 +63,20 @@ Please see LICENSE files in the repository root for full details.
 
 .control.enable-ligatures {
   font-feature-settings: var(--cpd-font-feature-settings);
+}
+
+.control[data-resize="none"] {
+  resize: none;
+}
+
+.control[data-resize="vertical"] {
+  resize: vertical;
+}
+
+.control[data-resize="horizontal"] {
+  resize: horizontal;
+}
+
+.control[data-resize="both"] {
+  resize: both;
 }

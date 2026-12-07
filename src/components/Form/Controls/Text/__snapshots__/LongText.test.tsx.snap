@@ -1,0 +1,80 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`<LongText /> > renders a disabled input 1`] = `
+<div>
+  <textarea
+    class="_control_958ff8"
+    data-resize="vertical"
+    disabled=""
+    placeholder=""
+    style="width: 400px;"
+  >
+    Disabled
+  </textarea>
+</div>
+`;
+
+exports[`<LongText /> > renders a filled input 1`] = `
+<div>
+  <textarea
+    class="_control_958ff8"
+    data-resize="vertical"
+    placeholder=""
+    style="width: 400px;"
+  >
+    -&gt; 1x2x3
+  </textarea>
+</div>
+`;
+
+exports[`<LongText /> > renders a input with ligatures enable 1`] = `
+<div>
+  <textarea
+    class="_control_958ff8 _enable-ligatures_958ff8"
+    data-resize="vertical"
+    placeholder=""
+    style="width: 400px;"
+  >
+    -&gt; 1x2x3
+  </textarea>
+</div>
+`;
+
+exports[`<LongText /> > renders a read only input 1`] = `
+<div>
+  <textarea
+    class="_control_958ff8"
+    data-resize="vertical"
+    placeholder=""
+    readonly=""
+    style="width: 400px;"
+  >
+    Read only
+  </textarea>
+</div>
+`;
+
+exports[`<LongText /> > renders an empty input 1`] = `
+<div>
+  <textarea
+    class="_control_958ff8"
+    data-resize="vertical"
+    placeholder=""
+    style="width: 400px;"
+  />
+</div>
+`;
+
+exports[`<LongText /> > renders an invalid input 1`] = `
+<div>
+  <textarea
+    class="_control_958ff8"
+    data-invalid="true"
+    data-resize="vertical"
+    placeholder=""
+    style="width: 400px;"
+  >
+    Invalid
+  </textarea>
+</div>
+`;

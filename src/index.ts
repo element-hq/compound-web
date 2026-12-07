@@ -67,6 +67,8 @@ export {
   /* Legacy export name */
   TextControl as Control,
   TextInput,
+  LongTextControl,
+  LongTextInput,
   ActionControl,
   ActionInput,
   PasswordControl,
