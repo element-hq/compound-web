@@ -91,7 +91,8 @@ Please see LICENSE files in the repository root for full details.
 }
 
 @media (hover) {
-  .button:hover {
+  .button:hover,
+  .clickable:hover .button {
     background: var(--cpd-color-bg-canvas-default);
     color: var(--cpd-color-icon-primary);
   }
