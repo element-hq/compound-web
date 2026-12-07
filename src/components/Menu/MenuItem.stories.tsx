@@ -138,12 +138,6 @@ export const WithALongLabelAndChildren: Story = {
   },
 };
 
-export const WithoutChevron: Story = {
-  args: {
-    hideChevron: true,
-  },
-};
-
 export const WithoutIcon: Story = {
   args: {
     Icon: undefined,

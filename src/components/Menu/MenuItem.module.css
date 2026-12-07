@@ -61,7 +61,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .nav-hint {
-  /* Hidden until the item is hovered over */
+  /* Hidden for default menu items */
   display: none;
   flex-shrink: 0;
 }
@@ -76,7 +76,7 @@ button.item {
 }
 
 .item[data-kind="primary"] > .icon {
-  color: var(--cpd-color-icon-primary);
+  color: var(--cpd-color-icon-secondary);
 }
 
 .item[data-kind="primary"] > .nav-hint {
@@ -97,47 +97,12 @@ button.item {
   display: initial;
 }
 
-.item[data-state] > .nav-hint ~ * {
-  display: none;
-}
-
 .item[data-state="open"][data-kind="primary"] {
   background: var(--cpd-color-bg-action-secondary-hovered);
 }
 
 .item[data-state="open"][data-kind="critical"] {
   background: var(--cpd-color-bg-critical-subtle);
-}
-
-@media (hover) {
-  .item.interactive[data-kind="primary"]:hover,
-  .item[data-state][data-kind="primary"]:hover {
-    background: var(--cpd-color-bg-action-secondary-hovered);
-  }
-
-  .item.interactive[data-kind="critical"]:hover,
-  .item[data-state][data-kind="critical"]:hover {
-    background: var(--cpd-color-bg-critical-subtle);
-  }
-
-  /* Replace the children with the navigation hint on hover */
-  .item.interactive:hover > .nav-hint {
-    display: initial;
-  }
-
-  .item.interactive:hover > .nav-hint ~ * {
-    display: none;
-  }
-}
-
-.item.interactive[data-kind="primary"]:active,
-.item[data-state][data-kind="primary"]:active {
-  background: var(--cpd-color-bg-action-secondary-pressed);
-}
-
-.item.interactive[data-kind="critical"]:active,
-.item[data-state][data-kind="critical"]:active {
-  background: var(--cpd-color-bg-critical-subtle-hovered);
 }
 
 .item[data-kind].disabled {
@@ -148,4 +113,34 @@ button.item {
 .item[data-kind].disabled > .icon,
 .item[data-kind].disabled > .nav-hint {
   color: var(--cpd-color-text-disabled);
+}
+
+@media (hover) {
+  .item.interactive[data-kind="primary"]:hover,
+  .item[data-state][data-kind="primary"]:hover {
+    background: var(--cpd-color-bg-action-secondary-hovered);
+
+    > .icon {
+      color: var(--cpd-color-icon-primary);
+    }
+  }
+
+  .item.interactive[data-kind="critical"]:hover,
+  .item[data-state][data-kind="critical"]:hover {
+    background: var(--cpd-color-bg-critical-subtle);
+  }
+}
+
+.item.interactive[data-kind="primary"]:active,
+.item[data-state][data-kind="primary"]:active {
+  background: var(--cpd-color-bg-action-secondary-pressed);
+
+  > .icon {
+    color: var(--cpd-color-icon-primary);
+  }
+}
+
+.item.interactive[data-kind="critical"]:active,
+.item[data-state][data-kind="critical"]:active {
+  background: var(--cpd-color-bg-critical-subtle-hovered);
 }

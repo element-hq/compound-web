@@ -70,6 +70,8 @@ type Props<C extends MenuItemElement> = {
   disabled?: boolean;
   /**
    * Whether to hide the chevron navigation hint.
+   * @deprecated Ignored, as chevrons are now always hidden on normal menu
+   *   items, and always shown on submenu trigger items.
    */
   hideChevron?: boolean;
 } & Omit<ComponentPropsWithoutRef<C>, "onSelect" | "onClick">;
@@ -90,7 +92,8 @@ export const MenuItem = <C extends MenuItemElement = "button">({
   children,
   onClick: onClickProp,
   disabled,
-  hideChevron,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  hideChevron, // Deprecated
   ...props
 }: Props<C>): React.ReactElement => {
   const Component = as ?? ("button" as ElementType);
@@ -155,22 +158,20 @@ export const MenuItem = <C extends MenuItemElement = "button">({
           {label}
         </Text>
       )}
-      {/* We use CSS to swap between this navigation hint and the provided
-      children on hover - see the styles module. */}
-      {!hideChevron && (Component === "button" || Component === "a") && (
-        <ChevronRightIcon
-          width={8}
-          height={24}
-          className={styles["nav-hint"]}
-          aria-hidden={true}
-          /* The SVG is a small icon in a large canvas. It probably ought to be
+      {children}
+      {/* We use CSS to show this chevron only on submenu triggers - see the
+      styles module. */}
+      <ChevronRightIcon
+        width={8}
+        height={24}
+        className={styles["nav-hint"]}
+        aria-hidden={true}
+        /* The SVG is a small icon in a large canvas. It probably ought to be
              cropped, but we can adjust the viewBox here to chop off the horizontal
              space to get it closer to the right hand edge.
            */
-          viewBox="8 0 8 24"
-        />
-      )}
-      {children}
+        viewBox="8 0 8 24"
+      />
     </Component>
   );
 
