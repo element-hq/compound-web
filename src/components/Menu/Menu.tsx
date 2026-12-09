@@ -153,7 +153,7 @@ export const Menu: FC<Props> = ({
       MenuItemWrapper: drawer ? null : DropdownMenuItemWrapper,
       SubMenuWrapper: drawer ? null : DropdownSubMenuWrapper,
       onOpenChange,
-      contentRef: drawer ? undefined : contentRef,
+      contentRef,
     }),
     [onOpenChange],
   );

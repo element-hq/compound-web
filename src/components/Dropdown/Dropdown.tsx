@@ -58,16 +58,6 @@ export type DropdownTriggerProps = {
   ref?: RefCallback<HTMLElement>;
 };
 
-/**
- * Props only used by the "menu" variant of the dropdown.
- */
-type DropdownMenuVariantProps = {
-  /**
-   * The accessible name of the menu. Defaults to `label` if set.
-   */
-  menuTitle?: string;
-};
-
 type DropdownProps<K = string> = {
   /**
    * The CSS class name.
@@ -137,7 +127,12 @@ type DropdownProps<K = string> = {
    * @default "listbox"
    */
   variant?: "listbox" | "menu";
-} & DropdownMenuVariantProps;
+  /**
+   * The accessible name of the menu in the "menu" variant. Defaults to
+   * `label` if set. Unused in the "listbox" variant.
+   */
+  menuTitle?: string;
+};
 
 /**
  * A dropdown that lets the user select one of a set of values.
@@ -145,19 +140,15 @@ type DropdownProps<K = string> = {
  */
 export function Dropdown<K extends string | number = string>({
   variant = "listbox",
+  menuTitle,
   ...props
 }: DropdownProps<K>) {
-  if (variant === "menu") return <MenuDropdown<K> {...props} />;
-
-  // Don't pass the menu variant's props on to the listbox's trigger button
-  const listboxProps = { ...props };
-  for (const key of MENU_VARIANT_PROP_NAMES) delete listboxProps[key];
-  return <ListboxDropdown<K> {...listboxProps} />;
+  if (variant === "menu") {
+    return <MenuDropdown<K> menuTitle={menuTitle} {...props} />;
+  }
+  // menuTitle is left out so it isn't passed on to the listbox's trigger button
+  return <ListboxDropdown<K> {...props} />;
 }
-
-const MENU_VARIANT_PROP_NAMES = [
-  "menuTitle",
-] as const satisfies (keyof DropdownMenuVariantProps)[];
 
 function ListboxDropdown<K extends string | number>({
   className,
@@ -173,7 +164,7 @@ function ListboxDropdown<K extends string | number>({
   ref,
   disabled = false,
   ...props
-}: Omit<DropdownProps<K>, "variant" | keyof DropdownMenuVariantProps>) {
+}: Omit<DropdownProps<K>, "variant" | "menuTitle">) {
   const [value, setValue] = useDropdownValue(
     controlledValue,
     defaultValue,
@@ -390,14 +381,9 @@ function MenuDropdown<K extends string | number>({
       <AnchoredMenu
         id={contentId}
         title={menuTitle ?? label ?? ""}
-        showTitle={false}
         open={open}
         onOpenChange={setOpen}
         anchor={anchor}
-        // The parent menu has already made the rest of the page inert. Were
-        // this menu modal too, it would hide the parent menu, focusable items
-        // and all, from assistive technology.
-        modal={false}
       >
         {items}
       </AnchoredMenu>

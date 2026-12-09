@@ -125,7 +125,6 @@ describe("AnchoredMenu", () => {
         open={true}
         onOpenChange={vi.fn()}
         anchor={anchor}
-        side="left"
       >
         <MenuItem label="Item" onSelect={() => {}} />
       </AnchoredMenu>,
