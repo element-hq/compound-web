@@ -55,10 +55,13 @@ const AnchoredMenuItemWrapper: FC<MenuItemWrapperProps> = ({
 
 /**
  * A menu that is opened by setting `open`, and positioned against any element
- * or rectangle rather than a trigger. Opened from a menu item, and positioned
- * against the menu the item is in, it looks like a submenu but only opens and
- * closes when told to. It is placed to the right of the anchor, level with its
- * top.
+ * or rectangle rather than a trigger. It looks like a submenu but only opens and
+ * closes on mouse click rather than in response to hover or other mouse movement
+ * as a regular submenu would. It's purpose is for things that live inside menus
+ * but open popups that would look out-of-place and awkward when positioned over
+ * the menu.
+ *
+ * It is placed to the right of the anchor, level with its top.
  *
  * The caller is responsible for the element that opens the menu, including
  * its aria-haspopup, aria-expanded and aria-controls attributes.
