@@ -36,7 +36,6 @@ input {
 
 html,
 body {
-  block-size: 100%;
   font-size: var(--cpd-font-size-root);
 }
 

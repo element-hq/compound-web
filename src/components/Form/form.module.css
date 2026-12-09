@@ -70,10 +70,10 @@ Please see LICENSE files in the repository root for full details.
   color: var(--cpd-color-text-critical-primary);
 }
 
-/* Currently working everywhere but on Firefox (only behind a labs flag)
-https://developer.mozilla.org/en-US/docs/Web/CSS/:has#browser_compatibility */
 .label:has(~ * input[disabled]),
 .label:has(~ input[disabled]),
+.label:has(~ * textarea[disabled]),
+.label:has(~ textarea[disabled]),
 .inline-field-control:has(input[disabled]) ~ .inline-field-body .label {
   color: var(--cpd-color-text-disabled);
   cursor: not-allowed;
@@ -101,10 +101,10 @@ https://developer.mozilla.org/en-US/docs/Web/CSS/:has#browser_compatibility */
   color: var(--cpd-color-text-success-primary);
 }
 
-/* Currently working everywhere but on Firefox (only behind a labs flag)
-https://developer.mozilla.org/en-US/docs/Web/CSS/:has#browser_compatibility */
 input[disabled] ~ .message,
 *:has(input[disabled]) ~ .message,
+textarea[disabled] ~ .message,
+*:has(textarea[disabled]) ~ .message,
 .inline-field-control:has(input[disabled]) ~ .inline-field-body .message {
   color: var(--cpd-color-text-disabled);
 }

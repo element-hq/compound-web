@@ -12,6 +12,8 @@ export {
   PasswordInput,
   TextControl,
   TextInput,
+  LongTextControl,
+  LongTextInput,
   MFAControl,
   MFAInput,
   CheckboxControl,

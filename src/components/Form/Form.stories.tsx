@@ -64,6 +64,16 @@ const KitchenSink = ({ disabled, invalid, readOnly }: Props) => (
         )}
       </Form.Field>
 
+      <Form.Field serverInvalid={invalid} name="description">
+        <Form.Label>Description</Form.Label>
+        <Form.LongTextControl disabled={disabled} readOnly={readOnly} />
+        {invalid ? (
+          <Form.ErrorMessage>Error message.</Form.ErrorMessage>
+        ) : (
+          <Form.HelpMessage>Help message.</Form.HelpMessage>
+        )}
+      </Form.Field>
+
       <Form.InlineField
         serverInvalid={invalid}
         name="remember"
