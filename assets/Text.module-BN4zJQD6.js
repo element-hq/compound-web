@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";var t,n;function r(){return(r=e((()=>{t=`_control_ursic_10`,n={control:t,"enable-ligatures":`_enable-ligatures_ursic_64`}})))()}export{r as n,n as t};
