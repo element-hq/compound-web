@@ -5,7 +5,14 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type FC, type ReactNode, useMemo, useRef } from "react";
+import React, {
+  type FC,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import { Root, Anchor, Portal, Content, Item } from "@radix-ui/react-menu";
 import { FloatingMenu } from "./FloatingMenu";
 import {
@@ -34,6 +41,13 @@ export interface AnchoredMenuProps {
    * open, scroll and resize).
    */
   anchor: () => DOMRect;
+  /**
+   * The element that opens and closes the menu. Pointer and focus events on
+   * it are not treated as outside the menu, so that clicking it while the
+   * menu is open leaves the closing to its own click handler, rather than the
+   * menu closing on pointer down and the click then opening it again.
+   */
+  triggerRef?: RefObject<HTMLElement | null>;
   /**
    * The id of the menu element, for use with aria-controls.
    */
@@ -73,6 +87,7 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
   open,
   onOpenChange,
   anchor,
+  triggerRef,
   id,
   children: childrenProp,
 }) => {
@@ -84,6 +99,16 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
       current: { getBoundingClientRect: anchor },
     }),
     [anchor],
+  );
+
+  const onInteractOutside = useCallback(
+    (e: Event) => {
+      // fairly awful hack: we need to prevent the click from proagating if it's
+      // in the trigger because otherwise the click outside closes the menu, then
+      // the click falls to the trigger and opens the menu again.
+      if (triggerRef?.current?.contains(e.target as Node)) e.preventDefault();
+    },
+    [triggerRef],
   );
 
   const context: MenuData = useMemo(
@@ -111,6 +136,7 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
           align="start"
           sideOffset={4}
           alignOffset={-20}
+          onInteractOutside={onInteractOutside}
         >
           <FloatingMenu
             ref={contentRef}

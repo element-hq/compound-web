@@ -384,6 +384,7 @@ function MenuDropdown<K extends string | number>({
         open={open}
         onOpenChange={setOpen}
         anchor={anchor}
+        triggerRef={triggerRef}
       >
         {items}
       </AnchoredMenu>

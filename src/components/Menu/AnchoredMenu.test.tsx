@@ -23,9 +23,11 @@ vi.mock("../../utils/platform", () => ({ getPlatform: vi.fn(() => "other") }));
 function Nested({
   onSelect = vi.fn(),
   replaceTriggerOnSelect = false,
+  onInnerOpenChange,
 }: {
   onSelect?: () => void;
   replaceTriggerOnSelect?: boolean;
+  onInnerOpenChange?: (open: boolean) => void;
 }) {
   const [outerOpen, setOuterOpen] = useState(true);
   const [innerOpen, setInnerOpen] = useState(false);
@@ -55,7 +57,11 @@ function Nested({
       <AnchoredMenu
         title="Inner"
         open={innerOpen}
-        onOpenChange={setInnerOpen}
+        onOpenChange={(open) => {
+          onInnerOpenChange?.(open);
+          setInnerOpen(open);
+        }}
+        triggerRef={triggerRef}
         anchor={() =>
           triggerRef.current?.getBoundingClientRect() ?? new DOMRect()
         }
@@ -153,6 +159,20 @@ describe("AnchoredMenu", () => {
     expect(onSelect).toHaveBeenCalled();
     await waitFor(() => expect(innerItem()).not.toBeInTheDocument());
     expect(outerMenu()).toBeInTheDocument();
+  });
+
+  it("leaves closing to the trigger when it is clicked again", async () => {
+    const user = userEvent.setup();
+    const onInnerOpenChange = vi.fn();
+    render(<Nested onInnerOpenChange={onInnerOpenChange} />);
+    await openInner(user);
+
+    await user.click(screen.getByRole("button", { name: "Open inner" }));
+
+    await waitFor(() => expect(innerItem()).not.toBeInTheDocument());
+    // The menu did not dismiss itself on pointer down, which would have had
+    // the trigger's click open it again
+    expect(onInnerOpenChange).not.toHaveBeenCalled();
   });
 
   it("closes only itself on Escape", async () => {
