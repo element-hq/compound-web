@@ -35,6 +35,7 @@ export { Link } from "./components/Link/Link";
 export { NavBar, NavItem } from "./components/Nav";
 export { Menu } from "./components/Menu/Menu";
 export { MenuItem } from "./components/Menu/MenuItem";
+export { MenuItemSlot } from "./components/Menu/MenuItemSlot";
 export { MenuTitle } from "./components/Menu/MenuTitle";
 export { MenuScrollArea } from "./components/Menu/MenuScrollArea";
 export { MenuScrollSection } from "./components/Menu/MenuScrollSection";

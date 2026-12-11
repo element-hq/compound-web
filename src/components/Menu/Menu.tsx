@@ -96,9 +96,14 @@ interface Props {
 
 const DropdownMenuItemWrapper: FC<MenuItemWrapperProps> = ({
   onSelect,
+  disabled,
   children,
 }) => (
-  <DropdownMenuItem onSelect={onSelect ?? undefined} asChild>
+  <DropdownMenuItem
+    onSelect={onSelect ?? undefined}
+    disabled={disabled}
+    asChild
+  >
     {children}
   </DropdownMenuItem>
 );

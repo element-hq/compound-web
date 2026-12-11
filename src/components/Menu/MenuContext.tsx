@@ -19,6 +19,11 @@ export interface MenuItemWrapperProps {
    * being dismissed.
    */
   onSelect: (e: Event) => void;
+  /**
+   * Whether the item is disabled: it can't be selected, and the arrow keys
+   * skip it.
+   */
+  disabled?: boolean;
   children: ReactNode;
 }
 
