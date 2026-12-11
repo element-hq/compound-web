@@ -111,6 +111,12 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
     [triggerRef],
   );
 
+  // Radix menus focus items as the pointer moves over them, which should not
+  // close this menu. The menu still closes on Escape, on selection
+  // and when the pointer goes down outside it (and the parent menu's content
+  // traps Tab, so focus can't leave by keyboard).
+  const onFocusOutside = useCallback((e: Event) => e.preventDefault(), []);
+
   const context: MenuData = useMemo(
     () => ({
       MenuItemWrapper: AnchoredMenuItemWrapper,
@@ -137,6 +143,7 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
           sideOffset={4}
           alignOffset={-20}
           onInteractOutside={onInteractOutside}
+          onFocusOutside={onFocusOutside}
         >
           <FloatingMenu
             ref={contentRef}

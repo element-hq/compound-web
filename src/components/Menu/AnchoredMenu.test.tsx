@@ -123,6 +123,29 @@ describe("AnchoredMenu", () => {
     expect(innerItem()).not.toBeInTheDocument();
   });
 
+  it("stays open when the pointer moves over the parent menu's items", async () => {
+    const user = userEvent.setup();
+    render(<Nested />);
+    await openInner(user);
+
+    // Radix focuses parent menu items on hover, moving focus out of this menu
+    await user.hover(screen.getByRole("menuitem", { name: "Outer item" }));
+    await act(() => new Promise((r) => setTimeout(r, 200)));
+
+    expect(innerItem()).toBeInTheDocument();
+  });
+
+  it("closes when the pointer goes down outside it", async () => {
+    const user = userEvent.setup();
+    const onInnerOpenChange = vi.fn();
+    render(<Nested onInnerOpenChange={onInnerOpenChange} />);
+    await openInner(user);
+
+    await user.click(screen.getByRole("menuitem", { name: "Outer item" }));
+
+    expect(onInnerOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("positions itself against a function anchor", async () => {
     const anchor = vi.fn(() => new DOMRect(100, 50, 200, 30));
     render(
