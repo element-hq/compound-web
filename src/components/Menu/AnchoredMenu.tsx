@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import React, {
   type FC,
+  type KeyboardEvent,
   type ReactNode,
   type RefObject,
   useCallback,
@@ -60,9 +61,10 @@ export interface AnchoredMenuProps {
 
 const AnchoredMenuItemWrapper: FC<MenuItemWrapperProps> = ({
   onSelect,
+  disabled,
   children,
 }) => (
-  <Item onSelect={onSelect ?? undefined} asChild>
+  <Item onSelect={onSelect ?? undefined} disabled={disabled} asChild>
     {children}
   </Item>
 );
@@ -117,6 +119,20 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
   // traps Tab, so focus can't leave by keyboard).
   const onFocusOutside = useCallback((e: Event) => e.preventDefault(), []);
 
+  // Close with the arrow key pointing back towards the parent menu, as for a
+  // submenu. Focus then goes back to the element that opened the menu.
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      if (e.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
+        e.preventDefault();
+        e.stopPropagation();
+        onOpenChange(false);
+      }
+    },
+    [onOpenChange],
+  );
+
   const context: MenuData = useMemo(
     () => ({
       MenuItemWrapper: AnchoredMenuItemWrapper,
@@ -144,6 +160,7 @@ export const AnchoredMenu: FC<AnchoredMenuProps> = ({
           alignOffset={-20}
           onInteractOutside={onInteractOutside}
           onFocusOutside={onFocusOutside}
+          onKeyDown={onKeyDown}
         >
           <FloatingMenu
             ref={contentRef}

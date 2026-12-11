@@ -172,7 +172,7 @@ export const MenuVariantInsideMenu: Story = {
     const outerMenu = await body.findByRole("menu");
     await Promise.all(outerMenu.getAnimations().map((a) => a.finished));
     await userEvent.click(
-      await body.findByRole("button", { name: "Choose an option" }),
+      await body.findByRole("menuitem", { name: "Choose an option" }),
     );
     await expect(
       body.findByRole("menuitem", { name: "Option 1" }),

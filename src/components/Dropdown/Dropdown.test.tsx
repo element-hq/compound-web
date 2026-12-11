@@ -145,7 +145,7 @@ describe("Dropdown menu variant", () => {
     screen.queryByRole("menuitem", { name });
 
   const trigger = (): HTMLElement =>
-    screen.getByRole("button", { name: "Choose an option" });
+    screen.getByRole("menuitem", { name: "Choose an option" });
 
   it("must be inside a menu", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -161,18 +161,67 @@ describe("Dropdown menu variant", () => {
     ).toThrow(/must be rendered inside a Menu/);
   });
 
-  it("gives the trigger menu button semantics", async () => {
+  it("makes the trigger a menu item that opens a menu", async () => {
     const user = userEvent.setup();
     render(<MenuVariantInsideMenu />);
+    expect(trigger()).toHaveAttribute("role", "menuitem");
     expect(trigger()).toHaveAttribute("aria-haspopup", "menu");
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
-    expect(trigger()).not.toHaveAttribute("role");
 
     await user.click(trigger());
 
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
     const menu = screen.getByRole("menu", { name: "Options" });
     expect(trigger()).toHaveAttribute("aria-controls", menu.id);
+  });
+
+  it("can be reached and opened with the keyboard", async () => {
+    const user = userEvent.setup();
+    render(<MenuVariantInsideMenu />);
+    item("Profile")!.focus();
+
+    await user.keyboard("{ArrowDown}");
+    expect(trigger()).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(item("Option 1")).toHaveFocus());
+    // The parent menu stays open
+    expect(item("Profile")).toBeInTheDocument();
+
+    await user.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(item("Option 2")).not.toBeInTheDocument());
+    expect(item("Profile")).toBeInTheDocument();
+  });
+
+  it.each(["{ArrowRight}", " "])(
+    "opens with '%s' and closes with the left arrow key, returning focus to the trigger",
+    async (key) => {
+      const user = userEvent.setup();
+      render(<MenuVariantInsideMenu />);
+      trigger().focus();
+
+      await user.keyboard(key);
+      await waitFor(() => expect(item("Option 1")).toHaveFocus());
+
+      await user.keyboard("{ArrowLeft}");
+      await waitFor(() => expect(item("Option 1")).not.toBeInTheDocument());
+      expect(trigger()).toHaveFocus();
+      expect(item("Profile")).toBeInTheDocument();
+    },
+  );
+
+  it("closes with Escape, leaving the parent menu open", async () => {
+    const user = userEvent.setup();
+    render(<MenuVariantInsideMenu />);
+    trigger().focus();
+
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(item("Option 1")).toHaveFocus());
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(item("Option 1")).not.toBeInTheDocument());
+    expect(trigger()).toHaveFocus();
+    expect(item("Profile")).toBeInTheDocument();
   });
 
   it("shows the values as plain menu items, without radios", async () => {
@@ -230,7 +279,9 @@ describe("Dropdown menu variant", () => {
     const user = userEvent.setup();
     render(<MenuVariantInsideMenu />);
 
-    await user.hover(screen.getByRole("button", { name: "Choose an option" }));
+    await user.hover(
+      screen.getByRole("menuitem", { name: "Choose an option" }),
+    );
     await act(() => new Promise((r) => setTimeout(r, 200)));
 
     expect(item("Option 1")).not.toBeInTheDocument();
@@ -239,7 +290,7 @@ describe("Dropdown menu variant", () => {
   it("leaves the down arrow key to the parent menu", async () => {
     const user = userEvent.setup();
     render(<MenuVariantInsideMenu />);
-    screen.getByRole("button", { name: "Choose an option" }).focus();
+    screen.getByRole("menuitem", { name: "Choose an option" }).focus();
 
     await user.keyboard("{ArrowDown}");
     await act(() => new Promise((r) => setTimeout(r, 50)));
@@ -252,7 +303,9 @@ describe("Dropdown menu variant", () => {
     // Storybook's fn(), to match the type of the story's args
     const onValueChange = fn();
     render(<MenuVariantInsideMenu onValueChange={onValueChange} />);
-    await user.click(screen.getByRole("button", { name: "Choose an option" }));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Choose an option" }),
+    );
 
     await user.click(item("Option 2")!);
 
@@ -264,7 +317,7 @@ describe("Dropdown menu variant", () => {
   it("positions against the parent menu and trigger by default inside a Menu", async () => {
     const user = userEvent.setup();
     render(<MenuVariantInsideMenu />);
-    const trigger = screen.getByRole("button", { name: "Choose an option" });
+    const trigger = screen.getByRole("menuitem", { name: "Choose an option" });
     const parentMenu = trigger.closest<HTMLElement>("[role=menu]")!;
     vi.spyOn(parentMenu, "getBoundingClientRect").mockReturnValue(
       new DOMRect(10, 20, 300, 400),
@@ -305,7 +358,7 @@ describe("Dropdown menu variant", () => {
     try {
       render(<MenuVariantInsideMenu />);
       expect(
-        screen.queryByRole("button", { name: "Choose an option" }),
+        screen.queryByRole("menuitem", { name: "Choose an option" }),
       ).not.toBeInTheDocument();
       expect(item("Option 1")).toBeInTheDocument();
     } finally {

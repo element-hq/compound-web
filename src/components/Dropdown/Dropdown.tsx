@@ -38,11 +38,16 @@ import { MenuItem } from "../Menu/MenuItem";
 
 /**
  * Props injected into the trigger render function.
+ *
+ * In the "menu" variant, the trigger is also made an item of the parent menu
+ * (role "menuitem"), so it must be a single element that spreads the props
+ * given and forwards its ref, and must not set its own role or tabIndex: not
+ * even to undefined, which would replace the parent menu's.
  */
 export type DropdownTriggerProps = {
   /**
    * Set in the "listbox" variant. Absent in the "menu" variant, where the
-   * trigger keeps its own role (eg. button).
+   * trigger is given the role "menuitem" by the parent menu.
    */
   role?: "combobox";
   "aria-haspopup"?: "listbox" | "menu";
@@ -332,6 +337,38 @@ function MenuDropdown<K extends string | number>({
     setOpen((open) => !open);
   }, [disabled]);
 
+  // Open with the arrow key pointing towards the menu, as for a submenu
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<Element>) => {
+      if (disabled) return;
+      const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      if (e.key === (rtl ? "ArrowLeft" : "ArrowRight")) {
+        e.preventDefault();
+        setOpen(true);
+      }
+    },
+    [disabled],
+  );
+
+  // The trigger is an item of the parent menu, so that it can be reached with
+  // the arrow keys. Selecting it (by click, Enter or Space) clicks it, which
+  // toggles the menu, and must not close the parent menu.
+  const MenuItemWrapper = parentContext.MenuItemWrapper;
+  const wrapTrigger = useCallback(
+    (trigger: React.ReactNode) =>
+      MenuItemWrapper ? (
+        <MenuItemWrapper
+          onSelect={(e) => e.preventDefault()}
+          disabled={disabled}
+        >
+          {trigger}
+        </MenuItemWrapper>
+      ) : (
+        trigger
+      ),
+    [MenuItemWrapper, disabled],
+  );
+
   // Plain items, without radios: the current value isn't shown in the menu.
   // An option to use radio items could be added if needed.
   const items = values.map((v) => (
@@ -358,6 +395,7 @@ function MenuDropdown<K extends string | number>({
     "aria-controls": open ? contentId : undefined,
     "aria-expanded": open,
     onClick,
+    onKeyDown,
     ref: setTriggerRef,
   };
   if (label) triggerProps["aria-labelledby"] = labelId;
@@ -375,6 +413,7 @@ function MenuDropdown<K extends string | number>({
       renderItem={renderItem}
       trigger={trigger}
       triggerProps={triggerProps}
+      wrapTrigger={wrapTrigger}
       buttonRef={setTriggerRef}
       buttonProps={{ type: "button", ...props }}
     >
@@ -430,6 +469,10 @@ type DropdownInternalProps<K> = {
   trigger?: (props: DropdownTriggerProps) => React.ReactNode;
   triggerProps: DropdownTriggerProps;
   /**
+   * Wraps the trigger, whether custom or default, eg. to make it a menu item.
+   */
+  wrapTrigger?: (trigger: React.ReactNode) => React.ReactNode;
+  /**
    * The ref for the default trigger button. Applied after `triggerProps`, so
    * it takes precedence over `triggerProps.ref`.
    */
@@ -461,6 +504,7 @@ function DropdownInternal<K>({
   renderItem,
   trigger,
   triggerProps,
+  wrapTrigger = (trigger) => trigger,
   buttonRef,
   buttonProps,
   children,
@@ -488,19 +532,25 @@ function DropdownInternal<K>({
           {label}
         </label>
       )}
-      {trigger ? (
-        trigger(triggerProps)
-      ) : (
-        <button
-          className={buttonClasses}
-          {...triggerProps}
-          ref={buttonRef}
-          {...buttonProps}
-          disabled={disabled}
-        >
-          {currentContent}
-          <ChevronDownIcon className={styles.chevron} width="24" height="24" />
-        </button>
+      {wrapTrigger(
+        trigger ? (
+          trigger(triggerProps)
+        ) : (
+          <button
+            className={buttonClasses}
+            {...triggerProps}
+            ref={buttonRef}
+            {...buttonProps}
+            disabled={disabled}
+          >
+            {currentContent}
+            <ChevronDownIcon
+              className={styles.chevron}
+              width="24"
+              height="24"
+            />
+          </button>
+        ),
       )}
       {children}
       {!error && helpLabel && <span className={styles.help}>{helpLabel}</span>}
