@@ -73,9 +73,10 @@ interface Props {
 
 const ContextMenuItemWrapper: FC<MenuItemWrapperProps> = ({
   onSelect,
+  disabled,
   children,
 }) => (
-  <ContextMenuItem onSelect={onSelect ?? undefined} asChild>
+  <ContextMenuItem onSelect={onSelect ?? undefined} disabled={disabled} asChild>
     {children}
   </ContextMenuItem>
 );
