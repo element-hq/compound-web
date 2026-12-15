@@ -1,4 +1,4 @@
-import { ComponentType, ReactNode } from '../../../node_modules/.pnpm/react@19.3.1/node_modules/react';
+import { ComponentType, ReactNode, RefObject } from '../../../node_modules/.pnpm/react@19.3.1/node_modules/react';
 export interface MenuItemWrapperProps {
     /**
      * Event callback for when the item is selected via mouse, touch, or keyboard.
@@ -6,6 +6,11 @@ export interface MenuItemWrapperProps {
      * being dismissed.
      */
     onSelect: (e: Event) => void;
+    /**
+     * Whether the item is disabled: it can't be selected, and the arrow keys
+     * skip it.
+     */
+    disabled?: boolean;
     children: ReactNode;
 }
 export interface SubMenuWrapperProps {
@@ -39,6 +44,11 @@ export interface MenuData {
      * Event handler called when the open state of the menu changes.
      */
     onOpenChange: (open: boolean) => void;
+    /**
+     * The element holding the menu's content, if it is a floating box. Lets a
+     * popup opened from inside the menu line up with the menu's edge.
+     */
+    contentRef?: RefObject<HTMLElement | null>;
 }
 /**
  * A React context providing information about the menu in which a given

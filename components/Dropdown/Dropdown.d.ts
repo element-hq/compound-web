@@ -1,15 +1,29 @@
-import { default as React, Ref, KeyboardEvent } from '../../../node_modules/.pnpm/react@19.3.1/node_modules/react';
+import { default as React, Ref, RefCallback, KeyboardEvent } from '../../../node_modules/.pnpm/react@19.3.1/node_modules/react';
 /**
  * Props injected into the trigger render function.
+ *
+ * In the "menu" variant, the trigger is also made an item of the parent menu
+ * (role "menuitem"), so it must be a single element that spreads the props
+ * given and forwards its ref, and must not set its own role or tabIndex: not
+ * even to undefined, which would replace the parent menu's.
  */
 export type DropdownTriggerProps = {
+    /**
+     * Set in the "listbox" variant. Absent in the "menu" variant, where the
+     * trigger is given the role "menuitem" by the parent menu.
+     */
     role?: "combobox";
-    "aria-haspopup"?: "listbox";
+    "aria-haspopup"?: "listbox" | "menu";
     "aria-labelledby"?: string;
     "aria-controls"?: string;
     "aria-expanded"?: boolean;
     onClick?: () => void;
     onKeyDown?: (e: KeyboardEvent<Element>) => void;
+    /**
+     * Set in the "menu" variant, where the trigger element is used to position
+     * the menu level with it.
+     */
+    ref?: RefCallback<HTMLElement>;
 };
 type DropdownProps<K = string> = {
     /**
@@ -70,11 +84,26 @@ type DropdownProps<K = string> = {
      * Default: false.
      */
     disabled?: boolean;
+    /**
+     * How the values are presented.
+     * - `"listbox"`: a list attached below the trigger, as in a form.
+     * - `"menu"`: a floating menu of items positioned beside the parent
+     *   menu, which only opens and closes on click or keyboard. Must be rendered
+     *   inside a Menu or ContextMenu. In a menu shown as a drawer (on mobile),
+     *   the items are shown in the drawer itself instead.
+     * @default "listbox"
+     */
+    variant?: "listbox" | "menu";
+    /**
+     * The accessible name of the menu in the "menu" variant. Defaults to
+     * `label` if set. Unused in the "listbox" variant.
+     */
+    menuTitle?: string;
 };
 /**
  * A dropdown that lets the user select one of a set of values.
  * The type parameter `K` represents the set of values.
  */
-export declare function Dropdown<K extends string | number = string>({ className, label, helpLabel, onValueChange, error, value: controlledValue, defaultValue, values, renderItem, trigger, ref, disabled, ...props }: DropdownProps<K>): React.JSX.Element;
+export declare function Dropdown<K extends string | number = string>({ variant, menuTitle, ...props }: DropdownProps<K>): React.JSX.Element;
 export {};
 //# sourceMappingURL=Dropdown.d.ts.map

@@ -7,7 +7,7 @@ export declare const CheckboxMenuItem: React.ForwardRefExoticComponent<Pick<{
     as?: ("a" | "button" | "div") | undefined;
     className?: string;
     Icon?: React.ComponentType<React.SVGAttributes<SVGElement>> | React.ReactElement;
-    label: string | null;
+    label: React.ReactNode;
     labelProps?: React.ComponentPropsWithoutRef<typeof import('../..').Text>;
     onSelect: ((e: Event) => void) | null;
     onClick?: React.MouseEventHandler<HTMLAnchorElement | HTMLButtonElement | HTMLDivElement> | undefined;
